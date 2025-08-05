@@ -30,7 +30,11 @@
   "dependencies": {
     "@elizaos/cli": "workspace:*",
     "@elizaos/core": "workspace:*",
+    "@elizaos/plugin-anthropic": "1.0.4",
     "@elizaos/plugin-bootstrap": "workspace:*",
+    "@elizaos/plugin-discord": "1.2.5",
+    "@elizaos/plugin-openai": "1.0.8",
+    "@elizaos/plugin-openrouter": "1.2.5",
     "@elizaos/plugin-sql": "workspace:*",
     "@tanstack/react-query": "^5.29.0",
     "clsx": "^2.1.1",

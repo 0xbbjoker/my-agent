@@ -1,0 +1,19 @@
+# Override .npmignore patterns that exclude source files
+# Include source files explicitly
+!src/**
+!*.ts
+!*.tsx
+!*.js
+!*.jsx
+
+# Still exclude common patterns
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.DS_Store
+**/*.min.js
+**/*.map
+.next/
+.nuxt/

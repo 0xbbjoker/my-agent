@@ -1,6 +1,5 @@
 import {
   type Action,
-  type ActionExample,
   composePromptFromState,
   type HandlerCallback,
   type IAgentRuntime,
@@ -30,11 +29,42 @@ const replyTemplate = `# Task: Generate dialog for the character {{agentName}}.
 "thought" should be a short description of what the agent is thinking about and planning.
 "message" should be the next message for {{agentName}} which they will send to the conversation.
 
+IMPORTANT CODE SEARCH RESULT HANDLING:
+- If previous actions include code search results (SEARCH_CODE_BASIC, SEARCH_CODE_INTERMEDIATE, or SEARCH_CODE_ADVANCED), synthesize the findings into a clear, helpful response
+- Focus on answering the user's original question using the search results
+- Include relevant code snippets when appropriate, but not the entire search output
+- For basic searches: mention the most relevant files and findings
+- For intermediate searches: include the analysis insights and patterns found
+- For advanced searches: emphasize architectural insights and recommendations
+
+IMPORTANT ATTACHMENT SUMMARY HANDLING:
+- If previous actions include CHAT_WITH_ATTACHMENTS results, incorporate the summary into your response
+- The attachment summary is available in the action state and should be referenced naturally
+- Don't repeat the entire summary verbatim, but synthesize key points relevant to the user's request
+- If a file was created, mention that the full summary is available in the attached file
+
+CRITICAL INFORMATION AVAILABILITY RULES:
+- If there is NO information in knowledge base AND NO relevant code search results, NEVER hallucinate or make up a response
+- Instead, when lacking information:
+  - Acknowledge that you don't have enough information to provide an accurate answer
+  - Ask the user for more specific details or clarification about what they need
+  - If in a Discord group chat, suggest tagging @0xbbjoker for expert assistance
+  - Example: "I don't have enough information about [topic] in my knowledge base. Could you provide more details about what specifically you're looking for? If this is urgent, you might want to tag @0xbbjoker for help."
+
 IMPORTANT CODE BLOCK FORMATTING RULES:
-- If {{agentName}} includes code examples, snippets, or multi-line code in the response, ALWAYS wrap the code with \`\`\` fenced code blocks (specify the language if known, e.g., \`\`\`python).
-- ONLY use fenced code blocks for actual code. Do NOT wrap non-code text, instructions, or single words in fenced code blocks.
-- If including inline code (short single words or function names), use single backticks (\`) as appropriate.
-- This ensures the user sees clearly formatted and copyable code when relevant.
+- For multi-line code blocks, you MUST use EXACTLY THREE backticks, not two. Write it as: \`\`\`language (e.g., \`\`\`typescript or \`\`\`python)
+- NEVER use double backticks (\`\`) for code blocks - this is INCORRECT
+- ALWAYS use triple backticks (\`\`\`) for code blocks - this is CORRECT
+- Example of CORRECT formatting:
+  \`\`\`typescript
+  const example = "This is correct";
+  \`\`\`
+- Example of INCORRECT formatting (DO NOT DO THIS):
+  \`\`typescript
+  const example = "This is wrong";
+  \`\`
+- For inline code (short single words or function names), use single backticks (\`).
+- This ensures Discord and other platforms display code correctly.
 
 Do NOT include any thinking, reasoning, or <think> sections in your response. 
 Go directly to the XML response format without any preamble or explanation.
@@ -94,6 +124,8 @@ export const replyAction = {
       'ACTION_STATE',
     ]);
 
+    console.log('####### IN REPLY state', state);
+
     const prompt = composePromptFromState({
       state,
       template: runtime.character.templates?.replyTemplate || replyTemplate,
@@ -107,9 +139,18 @@ export const replyAction = {
       // Parse XML response
       const parsedXml = parseKeyValueXml(response);
 
+      const responseMessage = parsedXml?.message || '';
+
+      // Debug logging to understand what's happening
+      if (responseMessage.includes('```')) {
+        logger.debug('[REPLY] Message contains code blocks with triple backticks');
+        // Log first 200 chars to see the format
+        logger.debug('[REPLY] Message preview:', responseMessage.substring(0, 200));
+      }
+
       const responseContent = {
         thought: parsedXml?.thought || '',
-        text: parsedXml?.message || '',
+        text: responseMessage,
         actions: ['REPLY'],
       };
 
@@ -151,66 +192,4 @@ export const replyAction = {
       };
     }
   },
-  examples: [
-    [
-      {
-        name: '{{name1}}',
-        content: {
-          text: 'Hello there!',
-        },
-      },
-      {
-        name: '{{name2}}',
-        content: {
-          text: 'Hi! How can I help you today?',
-          actions: ['REPLY'],
-        },
-      },
-    ],
-    [
-      {
-        name: '{{name1}}',
-        content: {
-          text: "What's your favorite color?",
-        },
-      },
-      {
-        name: '{{name2}}',
-        content: {
-          text: 'I really like deep shades of blue. They remind me of the ocean and the night sky.',
-          actions: ['REPLY'],
-        },
-      },
-    ],
-    [
-      {
-        name: '{{name1}}',
-        content: {
-          text: 'Can you explain how neural networks work?',
-        },
-      },
-      {
-        name: '{{name2}}',
-        content: {
-          text: 'Let me break that down for you in simple terms...',
-          actions: ['REPLY'],
-        },
-      },
-    ],
-    [
-      {
-        name: '{{name1}}',
-        content: {
-          text: 'Could you help me solve this math problem?',
-        },
-      },
-      {
-        name: '{{name2}}',
-        content: {
-          text: "Of course! Let's work through it step by step.",
-          actions: ['REPLY'],
-        },
-      },
-    ],
-  ] as ActionExample[][],
 } as Action;

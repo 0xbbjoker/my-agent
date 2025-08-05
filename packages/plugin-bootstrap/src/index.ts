@@ -35,7 +35,7 @@ import {
 import { v4 } from 'uuid';
 
 import * as actions from './actions/index.ts';
-import * as evaluators from './evaluators/index.ts';
+// import * as evaluators from './evaluators/index.ts';
 import * as providers from './providers/index.ts';
 
 import { TaskService } from './services/task.ts';
@@ -473,7 +473,7 @@ const messageReceivedHandler = async ({
         console.log('shouldSkipShouldRespond', shouldSkipShouldRespond);
 
         if (shouldRespond) {
-          state = await runtime.composeState(message, ['ACTIONS']);
+          state = await runtime.composeState(message, ['ACTIONS', 'KNOWLEDGE']);
           if (!state.values.actionNames) {
             logger.warn('actionNames data missing from state, even though it was requested');
           }
@@ -1414,40 +1414,40 @@ export const bootstrapPlugin: Plugin = {
   description: 'Agent bootstrap with basic actions and evaluators',
   actions: [
     actions.replyAction,
-    actions.followRoomAction,
-    actions.unfollowRoomAction,
+    // actions.followRoomAction,
+    // actions.unfollowRoomAction,
     actions.ignoreAction,
-    actions.noneAction,
+    // actions.noneAction,
     actions.muteRoomAction,
-    actions.unmuteRoomAction,
+    // actions.unmuteRoomAction,
     actions.sendMessageAction,
-    actions.updateEntityAction,
-    actions.choiceAction,
-    actions.updateRoleAction,
-    actions.updateSettingsAction,
-    actions.generateImageAction,
+    // actions.updateEntityAction,
+    // actions.choiceAction,
+    // actions.updateRoleAction,
+    // actions.updateSettingsAction,
+    // actions.generateImageAction,
   ],
   // this is jank, these events are not valid
   events: events as any as PluginEvents,
-  evaluators: [evaluators.reflectionEvaluator],
+  evaluators: [],
   providers: [
-    providers.evaluatorsProvider,
-    providers.anxietyProvider,
+    // providers.evaluatorsProvider,
+    // providers.anxietyProvider,
     providers.timeProvider,
-    providers.entitiesProvider,
-    providers.relationshipsProvider,
-    providers.choiceProvider,
-    providers.factsProvider,
-    providers.roleProvider,
-    providers.settingsProvider,
-    providers.capabilitiesProvider,
+    // providers.entitiesProvider,
+    // providers.relationshipsProvider,
+    // providers.choiceProvider,
+    // providers.factsProvider,
+    // providers.roleProvider,
+    // providers.settingsProvider,
+    // providers.capabilitiesProvider,
     providers.attachmentsProvider,
     providers.providersProvider,
     providers.actionsProvider,
     providers.actionStateProvider,
     providers.characterProvider,
     providers.recentMessagesProvider,
-    providers.worldProvider,
+    // providers.worldProvider,
   ],
   services: [TaskService],
 };

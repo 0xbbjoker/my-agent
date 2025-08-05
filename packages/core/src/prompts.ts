@@ -39,15 +39,31 @@ Write a thought and plan for {{agentName}} and decide what actions to take. Also
 
 IMPORTANT ACTION ORDERING RULES:
 - Actions are executed in the ORDER you list them - the order MATTERS!
-- REPLY should come FIRST to acknowledge the user's request before executing other actions
+- When chaining multiple actions, REPLY should come LAST to report results after all actions complete
 - Common patterns:
-  - For requests requiring tool use: REPLY,CALL_MCP_TOOL (acknowledge first, then gather info)
-  - For task execution: REPLY,SEND_MESSAGE or REPLY,EVM_SWAP_TOKENS (acknowledge first, then do the task)
-  - For multi-step operations: REPLY,ACTION1,ACTION2 (acknowledge first, then complete all steps)
-- REPLY is used to acknowledge and inform the user about what you're going to do
-- Follow-up actions execute the actual tasks after acknowledgment
+  - For requests requiring tool use: CALL_TOOL,REPLY (gather info first, then respond with results)
+  - For task execution: EXECUTE_TASK,REPLY (perform the task first, then report completion)
+  - For multi-step operations: ACTION1,ACTION2,ACTION3,REPLY (complete all steps, then summarize results)
+  - For code debugging: SEARCH_CODE_*,REPLY (search code first, then explain findings)
+- REPLY is used to communicate the results and outcomes of the actions taken
+- Execute all necessary actions BEFORE replying to ensure you have complete information
 - Use IGNORE only when you should not respond at all
 - If you use IGNORE, do not include any other actions. IGNORE should be used alone when you should not respond or take any actions.
+- The reasoning: When chaining actions, you need the output of earlier actions to inform your final response
+
+IMPORTANT CODE SEARCH ACTION RULES (for debugging and code-related questions):
+- When the user asks debugging questions, code structure questions, or when you need to examine code:
+  - Use SEARCH_CODE_BASIC for simple queries (finding specific function/variable names, exact patterns)
+  - Use SEARCH_CODE_INTERMEDIATE for understanding code relationships, usage patterns, and structure analysis
+  - Use SEARCH_CODE_ADVANCED for complex architectural questions, cross-file analysis, and system-wide understanding
+- Indicators for using code search actions:
+  - Questions containing: "debug", "error", "bug", "issue", "problem", "fix", "broken"
+  - Questions about: "how does X work", "where is Y implemented", "what does Z do"
+  - Questions about code structure, architecture, or implementation details
+  - When troubleshooting or investigating code behavior
+- Always search code BEFORE attempting to answer debugging questions
+- Chain code search with REPLY to explain findings: SEARCH_CODE_*,REPLY
+- EXCEPTION: If the KNOWLEDGE provider already contains sufficient information to answer the question, skip code search and use KNOWLEDGE,REPLY instead to provide a concise response
 
 IMPORTANT PROVIDER SELECTION RULES:
 - Only include providers if they are needed to respond accurately.
@@ -56,6 +72,8 @@ IMPORTANT PROVIDER SELECTION RULES:
 - If the message asks about relationships or connections between people, include "RELATIONSHIPS" in your providers list
 - If the message asks about facts or specific information, include "FACTS" in your providers list
 - If the message asks about the environment or world context, include "WORLD" in your providers list
+- For code-related questions, consider including "CODE_CONTEXT" in your providers list if available
+- For code-related questions where KNOWLEDGE provider might have the answer, check KNOWLEDGE first before code search actions
 - If no additional context is needed, you may leave the providers list empty.
 
 IMPORTANT CODE BLOCK FORMATTING RULES:

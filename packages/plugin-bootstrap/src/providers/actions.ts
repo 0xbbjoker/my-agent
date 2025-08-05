@@ -1,5 +1,5 @@
 import type { Action, IAgentRuntime, Memory, Provider, State } from '@elizaos/core';
-import { addHeader, composeActionExamples, formatActionNames, formatActions } from '@elizaos/core';
+import { addHeader, formatActionNames, formatActions } from '@elizaos/core';
 
 /**
  * A provider object that fetches possible response actions based on the provided runtime, message, and state.
@@ -61,10 +61,10 @@ export const actionsProvider: Provider = {
     const actionsWithDescriptions =
       actionsData.length > 0 ? addHeader('# Available Actions', formatActions(actionsData)) : '';
 
-    const actionExamples =
-      actionsData.length > 0
-        ? addHeader('# Action Examples', composeActionExamples(actionsData, 10))
-        : '';
+    // const actionExamples =
+    //   actionsData.length > 0
+    //     ? addHeader('# Action Examples', composeActionExamples(actionsData, 10))
+    //     : '';
 
     const data = {
       actionsData,
@@ -72,14 +72,12 @@ export const actionsProvider: Provider = {
 
     const values = {
       actionNames,
-      actionExamples,
+      // actionExamples,
       actionsWithDescriptions,
     };
 
     // Combine all text sections - now including actionsWithDescriptions
-    const text = [actionNames, actionsWithDescriptions, actionExamples]
-      .filter(Boolean)
-      .join('\n\n');
+    const text = [actionNames, actionsWithDescriptions].filter(Boolean).join('\n\n');
 
     return {
       data,
